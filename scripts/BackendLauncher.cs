@@ -28,8 +28,8 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyCompany("digitalzhao")]
 [assembly: AssemblyCopyright("Copyright (c) digitalzhao. All rights reserved.")]
 [assembly: ComVisible(false)]
-[assembly: AssemblyVersion("0.1.1.0")]
-[assembly: AssemblyFileVersion("0.1.1.0")]
+[assembly: AssemblyVersion("0.2.0.0")]
+[assembly: AssemblyFileVersion("0.2.0.0")]
 
 internal static class BackendLauncher
 {

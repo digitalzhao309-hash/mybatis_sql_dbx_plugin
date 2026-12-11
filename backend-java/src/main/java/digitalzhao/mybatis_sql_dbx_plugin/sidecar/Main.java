@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import digitalzhao.mybatis_sql_dbx_plugin.Dialect;
+import digitalzhao.mybatis_sql_dbx_plugin.ParamExtractor;
 import digitalzhao.mybatis_sql_dbx_plugin.ParamParser;
 import digitalzhao.mybatis_sql_dbx_plugin.SqlGenerator;
 
@@ -35,7 +36,7 @@ public final class Main {
 
     /** 必须与 manifest.json 的 id / version 完全一致 */
     private static final String PLUGIN_ID = "digitalzhao.mybatis_sql_dbx_plugin";
-    private static final String PLUGIN_VERSION = "0.1.1";
+    private static final String PLUGIN_VERSION = "0.2.0";
     private static final String LOG_PREFIX = "[mybatis_sql_dbx_backend] ";
 
     private static final int CODE_PARSE_ERROR = -32700;
@@ -132,6 +133,9 @@ public final class Main {
         if ("sql/listStatements".equals(method)) {
             return listStatements(p);
         }
+        if ("sql/extractParams".equals(method)) {
+            return extractParams(p);
+        }
         if ("sql/render".equals(method)) {
             return render(p);
         }
@@ -184,6 +188,19 @@ public final class Main {
                 result.set("hint", hint);
             }
         }
+        return result;
+    }
+
+    /**
+     * sql/extractParams：{mapperText, statementId} → {params: {...}}
+     * 静态识别 statement 中的占位符 / foreach 集合 / 条件表达式变量，
+     * 返回值为空（标量为 ""，集合为 [""]）的 JSON 骨架，保持 XML 中的出现顺序。
+     */
+    private static JsonNode extractParams(Map<String, JsonNode> params) {
+        String mapperText = requireText(params, "mapperText");
+        String statementId = requireText(params, "statementId");
+        ObjectNode result = MAPPER.createObjectNode();
+        result.set("params", MAPPER.valueToTree(ParamExtractor.extract(mapperText, statementId)));
         return result;
     }
 

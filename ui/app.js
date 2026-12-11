@@ -13,6 +13,7 @@
       title: "MyBatis SQL 生成器",
       dialect: "方言",
       loadExample: "载入示例",
+      extractParams: "识别参数",
       render: "转换 SQL",
       copy: "复制结果",
       mapperLabel: "Mapper XML",
@@ -27,6 +28,10 @@
       statusRendering: "渲染中…",
       statusDone: "转换完成",
       statusCopied: "已复制到剪贴板",
+      statusExtracting: "识别参数中…",
+      statusExtracted: "已识别 {n} 个参数，请填写入参值",
+      warnNoParams: "当前 statement 未发现参数",
+      statusExtractError: "参数识别失败",
       statusListError: "statement 识别失败",
       statusError: "错误",
       warnEmptyMapper: "请先粘贴 mapper XML",
@@ -39,6 +44,7 @@
       title: "MyBatis SQL Generator",
       dialect: "Dialect",
       loadExample: "Load example",
+      extractParams: "Extract params",
       render: "Render SQL",
       copy: "Copy result",
       mapperLabel: "Mapper XML",
@@ -53,6 +59,10 @@
       statusRendering: "Rendering…",
       statusDone: "Done",
       statusCopied: "Copied to clipboard",
+      statusExtracting: "Extracting parameters…",
+      statusExtracted: "Found {n} parameter(s); fill in the values",
+      warnNoParams: "No parameters found in the current statement",
+      statusExtractError: "Failed to extract parameters",
       statusListError: "Failed to list statements",
       statusError: "Error",
       warnEmptyMapper: "Paste mapper XML first",
@@ -321,6 +331,35 @@
     box.textContent = list.join("\n");
   }
 
+  // ------------------------------------------------ 参数识别（Sidecar）
+  async function extractParams() {
+    var mapperText = $("mapper").value;
+    if (!mapperText.trim()) { setStatus(t("warnEmptyMapper"), true); return; }
+    var statementId = $("statement").value.trim();
+    if (!statementId) { setStatus(t("warnNoStatement"), true); return; }
+    if (!plugin) { setStatus(t("warnOfflineRender"), true); return; }
+
+    setStatus(t("statusExtracting"));
+    try {
+      var res = await invoke("sql/extractParams", {
+        mapperText: mapperText,
+        statementId: statementId
+      });
+      var skeleton = res.params || {};
+      var count = Object.keys(skeleton).length;
+      $("params").value = JSON.stringify(skeleton, null, 2);
+      scheduleSaveState();
+      if (!count) {
+        setStatus(t("warnNoParams"));
+      } else {
+        setStatus(t("statusExtracted").replace("{n}", String(count)));
+      }
+      $("params").focus();
+    } catch (e) {
+      setStatus(t("statusExtractError") + ": " + errText(e), true);
+    }
+  }
+
   // ------------------------------------------------ 剪贴板 / 示例
   async function copyResult() {
     var text = lastSql || $("output").textContent;
@@ -382,6 +421,7 @@
     $("btn-render").addEventListener("click", render);
     $("btn-copy").addEventListener("click", copyResult);
     $("btn-example").addEventListener("click", loadExample);
+    $("btn-extract").addEventListener("click", extractParams);
 
     $("mapper").addEventListener("input", function () {
       scheduleListStatements();

@@ -6,7 +6,7 @@
 
     <groupId>digitalzhao</groupId>
     <artifactId>mybatis_sql_dbx_backend</artifactId>
-    <version>0.1.1</version>
+    <version>0.2.0</version>
     <packaging>jar</packaging>
 
     <name>mybatis_sql_dbx_backend</name>
